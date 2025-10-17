@@ -1,0 +1,138 @@
+<!-- frontend/public/index.html -->
+<!-- ENTIRE FILE PROVIDED FOR CLARITY -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Express App</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f4;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+      .container {
+        background: #fff;
+        padding: 20px 40px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 400px;
+      }
+      h1 {
+        text-align: center;
+        color: #333;
+      }
+      .form-group {
+        margin-bottom: 15px;
+      }
+      label {
+        display: block;
+        margin-bottom: 5px;
+        color: #555;
+      }
+      input[type="text"],
+      input[type="number"],
+      input[type="email"] {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        box-sizing: border-box;
+      }
+      button {
+        width: 100%;
+        background-color: #007bff;
+        color: #fff;
+        padding: 12px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+      }
+      button:hover {
+        background-color: #0056b3;
+      }
+      #response {
+        margin-top: 20px;
+        padding: 15px;
+        background: #e9ecef;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        font-family: "Courier New", Courier, monospace;
+        color: #333;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Submit to Flask Backend</h1>
+      <form id="user-form">
+        <div class="form-group">
+          <label for="name">Name:</label
+          ><input type="text" id="name" name="name" required />
+        </div>
+        <div class="form-group">
+          <label for="age">Age:</label
+          ><input type="number" id="age" name="age" required />
+        </div>
+        <div class="form-group">
+          <label for="email">Email:</label
+          ><input type="email" id="email" name="email" required />
+        </div>
+        <div class="form-group">
+          <label for="city">City:</label
+          ><input type="text" id="city" name="city" required />
+        </div>
+        <button type="submit">Submit</button>
+      </form>
+      <div id="response">Server response will appear here...</div>
+    </div>
+
+    <script>
+      const form = document.getElementById("user-form");
+      const responseDiv = document.getElementById("response");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData.entries());
+        const backendUrl = "http://localhost:5000/process";
+
+        try {
+          const response = await fetch(backendUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(
+              result.message || `HTTP error! Status: ${response.status}`
+            );
+          }
+
+          // --- KEY CHANGE HERE ---
+          // We now access the 'message' property from the JSON response
+          // and set that as the text content.
+          responseDiv.textContent = result.message;
+
+          responseDiv.style.color = "darkgreen";
+          form.reset(); // Also a good idea to clear the form on success
+        } catch (error) {
+          console.error("Error:", error);
+          responseDiv.textContent = `Error: ${error.message}`;
+          responseDiv.style.color = "red";
+        }
+      });
+    </script>
+  </body>
+</html>
